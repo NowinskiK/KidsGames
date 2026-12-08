@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiszki angielsko-polskie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/* VOICE everyday learning for 11–14 year olds, bright and friendly
+   IDEA a white index card from a school flashcard box, checked in red and green pen
+   PICTURE the card itself: English word large, a row of letter boxes like a crossword
+   COLOUR cobalt school-folder ground, white card, sunny yellow accent, green tick / red pen
+   TYPE Fredoka for the English word and titles + Nunito for letters and text
+   LAYOUT top bar with progress, card centred and filling the first screen, Polish letters under it; phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#2350d8,#0f1d4d);--ink:light-dark(#12204a,#eef2ff);--card:light-dark(#ffffff,#18275e);--line:light-dark(#d9e2ff,#2c3d80);--soft:light-dark(#5a678f,#a9b6e6);--sun:#ffd23f;--ok:#1fa463;--bad:#e5383b;--box:light-dark(#f3f6ff,#0f1b48)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,4vw) 32px;display:flex;flex-direction:column;gap:18px;min-height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;color:#fff}
+h1{font:700 clamp(24px,4.5vw,34px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:0}
+.score{font-weight:800;font-size:17px;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:999px;white-space:nowrap}
+.hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.home{color:inherit;text-decoration:none;opacity:.7;margin-right:4px}
+.home:hover{opacity:1}
+.earned{font:700 22px/1.1 Fredoka,Nunito,sans-serif;color:var(--ok);margin:-6px 0 0}
+.earned:empty{display:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{height:40px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer}
+.seg button:hover{border-color:#fff}
+.seg button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#12204a}
+.seg button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sub{color:var(--soft);font-size:16px;margin:-6px 0 0}
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+.dots i{height:10px;border-radius:5px;background:rgba(255,255,255,.22)}
+.dots i.cur{background:var(--sun)}
+.dots i.ok{background:var(--ok)}
+.dots i.bad{background:var(--bad)}
+.card{position:relative;background:var(--card);border-radius:22px;padding:clamp(22px,5vw,44px) clamp(16px,4vw,40px) clamp(22px,4vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;background-image:repeating-linear-gradient(transparent 0 37px,var(--line) 37px 38px);background-position:0 92px}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--sun);border-radius:22px 22px 0 0}
+.meta{display:flex;justify-content:space-between;width:100%;color:var(--soft);font-weight:700;font-size:14px}
+.en{font:600 clamp(38px,9vw,64px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:6px 0 0;text-wrap:balance;background:var(--card);padding:0 10px;border-radius:10px}
+.hint{color:var(--soft);font-size:15px;margin:-8px 0 0;background:var(--card);padding:0 8px}
+.boxes{position:relative;display:grid;gap:clamp(3px,1vw,7px);width:100%;justify-content:center;cursor:text;padding:6px 0}
+.b{aspect-ratio:5/6;border:2.5px solid var(--line);background:var(--box);border-radius:10px;display:grid;place-items:center;font:900 clamp(18px,5.2vw,32px)/1 Nunito,sans-serif;text-transform:none;transition:transform .12s}
+.b.gap{border:0;background:none}
+.b.cur{border-color:var(--bg);box-shadow:0 0 0 3px var(--sun)}
+.b.fill{border-color:color-mix(in srgb,var(--bg) 55%,var(--line))}
+.b.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.b.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+#inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:none;color:transparent;caret-color:transparent}
+.pl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pl button{min-width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 20px Nunito,sans-serif;cursor:pointer}
+.pl button:hover{border-color:var(--bg)}
+.pl button:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.result{min-height:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.verdict{font:700 24px/1.1 Fredoka,Nunito,sans-serif}
+.verdict.ok{color:var(--ok)}
+.verdict.bad{color:var(--bad)}
+.answer{font-size:17px}
+.answer b{font-weight:900;letter-spacing:.04em}
+.btn{height:50px;padding:0 26px;border-radius:14px;border:0;background:var(--sun);color:#12204a;font:800 18px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c99a00}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+.btn.ghost{background:var(--box);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.foot{color:rgba(255,255,255,.75);font-size:14px;text-align:center;margin:0}
+.big{font:700 clamp(56px,14vw,96px)/1 Fredoka,Nunito,sans-serif;letter-spacing:-.03em;margin:0}
+.list{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:6px 16px;text-align:left;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:10px;background:var(--box)}
+.list .m{font-weight:900;width:1.2em;flex:none}
+.list .ok .m{color:var(--ok)}
+.list .bad .m{color:var(--bad)}
+.list small{color:var(--soft);font-size:14px}
+.list s{color:var(--bad);text-decoration-thickness:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.card.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:.4}to{transform:none;opacity:1}}.b.ok,.b.bad{animation:flip .3s ease-out}@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><a class="home" href="../" aria-label="Wszystkie gry">←</a> Fiszki: angielski → polski</h1>
+    <div class="hr"><div id="gbar"></div><div class="score" id="score">0 / 0</div></div>
+  </header>
+  <div class="seg" id="sets" aria-label="Co ćwiczymy"><button type="button" data-k="words">Słówka (20 losowych)</button><button type="button" data-k="months">Miesiące (do skutku)</button><button type="button" data-k="hard">Moje trudne słowa</button></div>
+  <div class="dots" id="dots" aria-label="Postęp rundy"></div>
+
+  <section class="card pop" id="play">
+    <div class="meta"><span id="num">Słowo 1 z 20</span><span id="cat"></span></div>
+    <p class="en" id="en"></p>
+    <p class="hint" id="hint"></p>
+    <div class="boxes" id="boxes">
+      <input id="inp" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Wpisz polskie słowo">
+    </div>
+    <div class="pl" id="pl" aria-label="Polskie litery"></div>
+    <div class="result" id="result"></div>
+    <div class="row"><button class="btn" id="next" hidden>Dalej →</button></div>
+  </section>
+
+  <section class="card pop" id="end" hidden>
+    <p class="verdict" id="endTitle"></p>
+    <p class="big" id="endScore"></p>
+    <p class="earned" id="earned"></p>
+    <p class="sub" id="endSub" hidden></p>
+    <ul class="list" id="endList"></ul>
+    <div class="row">
+      <button class="btn" id="again">Nowa runda</button>
+      <button class="btn ghost" id="retry">Powtórz błędne</button>
+    </div>
+  </section>
+
+  <p class="foot">Kliknij kratki i pisz. Wynik pojawia się po wpisaniu całego słowa. Enter = dalej.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/store.js"></script>
+<script>
+{
+const W = [
+["notebook","zeszyt","szkoła"],["pen","długopis","szkoła"],["backpack","plecak","szkoła"],["board","tablica","szkoła"],["teacher","nauczyciel","szkoła"],["break (between lessons)","przerwa","szkoła"],["test","sprawdzian","szkoła"],["pencil","ołówek","szkoła"],["ruler","linijka","szkoła"],["class register","dziennik","szkoła"],
+["squirrel","wiewiórka","przyroda"],["lake","jezioro","przyroda"],["storm","burza","przyroda"],["rainbow","tęcza","przyroda"],["fern","paproć","przyroda"],["waterfall","wodospad","przyroda"],["butterfly","motyl","przyroda"],["acorn","żołądź","przyroda"],["ant","mrówka","przyroda"],["chestnut","kasztan","przyroda"],
+["fridge","lodówka","dom"],["stairs","schody","dom"],["pillow","poduszka","dom"],["kitchen","kuchnia","dom"],["bathroom","łazienka","dom"],["balcony","balkon","dom"],["net curtain","firanka","dom"],["drawer","szuflada","dom"],["kettle","czajnik","dom"],["fireplace","kominek","dom"],
+["strawberry","truskawka","jedzenie"],["pancake","naleśnik","jedzenie"],["dumplings","pierogi","jedzenie"],["croissant","rogalik","jedzenie"],["apple","jabłko","jedzenie"],["cucumber","ogórek","jedzenie"],["chocolate","czekolada","jedzenie"],["sandwich","kanapka","jedzenie"],["bread roll","bułka","jedzenie"],["chicken soup","rosół","jedzenie"],
+["computer","komputer","technologia"],["keyboard","klawiatura","technologia"],["headphones","słuchawki","technologia"],["charger","ładowarka","technologia"],["app","aplikacja","technologia"],["password","hasło","technologia"],["screen","ekran","technologia"],["computer mouse","myszka","technologia"],["printer","drukarka","technologia"],["message","wiadomość","technologia"],
+["bike","rower","sport"],["scooter","hulajnoga","sport"],["ball","piłka","sport"],["goal (in football)","bramka","sport"],["swimming pool","basen","sport"],["roller skates","rolki","sport"],["skateboard","deskorolka","sport"],["training","trening","sport"],["competition","zawody","sport"],["medal","medal","sport"],
+["brave","odważny","przymiotnik"],["curious","ciekawy","przymiotnik"],["funny","zabawny","przymiotnik"],["patient","cierpliwy","przymiotnik"],["polite","uprzejmy","przymiotnik"],["fast","szybki","przymiotnik"],["mysterious","tajemniczy","przymiotnik"],["cheerful","wesoły","przymiotnik"],["wise","mądry","przymiotnik"],["tired","zmęczony","przymiotnik"],
+["to run","biegać","czasownik"],["to draw","rysować","czasownik"],["to discover","odkrywać","czasownik"],["to swim","pływać","czasownik"],["to sing","śpiewać","czasownik"],["to build","budować","czasownik"],["to dream","marzyć","czasownik"],["to climb","wspinać się","czasownik"],["to cook","gotować","czasownik"],["to read","czytać","czasownik"],
+["beetle","chrząszcz","ortografia"],["frog","żaba","ortografia"],["mushroom","grzyb","ortografia"],["blade of grass","źdźbło","ortografia"],["friendship","przyjaźń","ortografia"],["birch tree","brzoza","ortografia"],["hamster","chomik","ortografia"],["radish","rzodkiewka","ortografia"],["swing","huśtawka","ortografia"],["padlock","kłódka","ortografia"],
+["adventure","przygoda","pojęcia"],["imagination","wyobraźnia","pojęcia"],["mystery","tajemnica","pojęcia"],["a dream (wish)","marzenie","pojęcia"],["discovery","odkrycie","pojęcia"],["invention","wynalazek","pojęcia"],["journey","podróż","pojęcia"],["universe","wszechświat","pojęcia"],["legend","legenda","pojęcia"],["future","przyszłość","pojęcia"]
+];
+const M = [["January","styczeń"],["February","luty"],["March","marzec"],["April","kwiecień"],["May","maj"],["June","czerwiec"],["July","lipiec"],["August","sierpień"],["September","wrzesień"],["October","październik"],["November","listopad"],["December","grudzień"]].map(([en, pl], i) => [en, pl, `miesiąc nr ${i + 1}`, i]);
+const ROUND = 20, PL = "ąćęłńóśźż";
+const $ = id => document.getElementById(id);
+const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let round = [], idx = 0, results = [], done = false, set = "words", mastered = new Set();
+try { const v = localStorage.getItem("fiszki-set"); if (v === "months" || v === "hard") set = v; } catch (e) {}
+const months = () => set === "months";
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pressed = () => $("sets").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === set));
+
+$("pl").innerHTML = [...PL].map(c => `<button type="button" data-c="${c}">${c}</button>`).join("");
+
+async function start(list) {
+  if (set === "hard" && !list) {
+    const weak = await Gry.weakItems("fiszki", ROUND);
+    const all = [...W, ...M], pick = weak.map(w => all.find(x => x[1] === w.item)).filter(Boolean);
+    if (!pick.length) { Gry.toast("Brak trudnych słów. Zagraj najpierw kilka rund!"); set = "words"; return start(); }
+    list = pick;
+  }
+  round = months() ? shuffle(M) : shuffle(list || W).slice(0, ROUND);
+  idx = 0; results = []; mastered = new Set();
+  pressed();
+  $("end").hidden = true; $("play").hidden = false;
+  show();
+}
+
+function letters(w) { return w.replace(/ /g, ""); }
+
+function show() {
+  const [en, pl, cat] = round[idx];
+  done = false;
+  $("num").textContent = months() ? `Opanowane: ${mastered.size} z 12` : `Słowo ${idx + 1} z ${round.length}`;
+  $("cat").textContent = cat;
+  $("en").textContent = en;
+  const n = letters(pl).length;
+  $("hint").textContent = `${n} ${n < 5 ? "litery" : "liter"}${pl.includes(" ") ? " · dwa wyrazy" : ""}`;
+  $("result").innerHTML = "";
+  $("next").hidden = true;
+  const inp = $("inp");
+  inp.value = ""; inp.maxLength = n; inp.disabled = false;
+  $("boxes").style.gridTemplateColumns = `repeat(${pl.length}, minmax(0, 52px))`;
+  render();
+  const c = $("play"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  dots(); score();
+  inp.focus({preventScroll: true});
+}
+
+function render(marks) {
+  const pl = round[idx][1], val = $("inp").value;
+  let k = 0;
+  const html = [...pl].map(ch => {
+    if (ch === " ") return `<div class="b gap"></div>`;
+    const v = val[k] || "", i = k++;
+    let cls = "b";
+    if (marks) cls += marks[i] ? " ok" : " bad";
+    else if (v) cls += " fill";
+    else if (i === val.length) cls += " cur";
+    return `<div class="${cls}">${v}</div>`;
+  }).join("");
+  const inp = $("inp");
+  $("boxes").querySelectorAll(".b").forEach(e => e.remove());
+  inp.insertAdjacentHTML("beforebegin", html);
+}
+
+function onType() {
+  if (done) return;
+  const inp = $("inp"), n = letters(round[idx][1]).length;
+  inp.value = inp.value.toLowerCase().replace(/[^a-ząćęłńóśźż]/g, "").slice(0, n);
+  render();
+  if (inp.value.length === n) { done = true; setTimeout(check, 220); }
+}
+
+function check() {
+  const [en, pl] = round[idx], target = letters(pl), val = $("inp").value;
+  const marks = [...target].map((c, i) => val[i] === c);
+  const ok = val === target;
+  render(marks);
+  $("inp").disabled = true;
+  results.push({en, pl, typed: val, ok});
+  if (months()) {
+    if (ok) mastered.add(pl);
+    else { const lo = idx + 2, hi = round.length, at = lo <= hi ? lo + Math.floor(Math.random() * (hi - lo + 1)) : hi; round.splice(at, 0, round[idx]); }
+  }
+  let html;
+  if (ok) html = `<span class="verdict ok">Brawo, dobrze!</span>`;
+  else if (months()) html = `<span class="verdict bad">${strip(val) === strip(target) ? "Prawie! Uważaj na polskie znaki." : "Niestety, źle."}</span><span class="answer">Poprawnie: <b></b></span><span class="answer">Ten miesiąc wróci jeszcze w tej rundzie.</span>`;
+  else if (strip(val) === strip(target)) html = `<span class="verdict bad">Prawie! Uważaj na polskie znaki.</span><span class="answer">Poprawnie: <b></b></span>`;
+  else html = `<span class="verdict bad">Niestety, źle.</span><span class="answer">Poprawnie: <b></b></span>`;
+  $("result").innerHTML = html;
+  const b = $("result").querySelector("b"); if (b) b.textContent = pl;
+  $("next").textContent = idx + 1 < round.length ? "Dalej →" : "Zobacz wynik →";
+  $("next").hidden = false; $("next").focus({preventScroll: true});
+  dots(); score();
+}
+
+function next() {
+  if (idx + 1 < round.length) { idx++; show(); } else finish();
+}
+
+function pointsOf() {
+  if (!months()) return results.filter(r => r.ok).length * 10;
+  const missed = new Set(); let p = 0;
+  results.forEach(r => { if (r.ok) p += missed.has(r.pl) ? 5 : 10; else missed.add(r.pl); });
+  return p;
+}
+function saveResult() {
+  const pts = pointsOf();
+  $("earned").textContent = `+${pts} pkt`;
+  Gry.saveRound({
+    game: "fiszki", mode: set, total: results.length, correct: results.filter(r => r.ok).length, points: pts,
+    answers: results.map(r => ({ item: r.pl, correct: r.ok, typed: r.typed }))
+  }).then(r => { if (r && r.ok === false) Gry.toast("Nie udało się zapisać wyniku"); });
+}
+
+function finishMonths() {
+  saveResult();
+  const tries = results.length, errs = tries - 12;
+  $("play").hidden = true; $("end").hidden = false;
+  $("endTitle").textContent = errs === 0 ? "Perfekcyjnie! Wszystkie za pierwszym razem!" : "Brawo! Wszystkie miesiące napisane poprawnie!";
+  $("endTitle").className = "verdict ok";
+  $("endScore").textContent = "12 / 12";
+  $("endSub").hidden = false;
+  $("endSub").textContent = `Liczba prób: ${tries}, błędów: ${errs}.`;
+  const miss = p => results.filter(r => r.pl === p && !r.ok).length;
+  const word = n => n === 1 ? "błąd" : n >= 2 && n <= 4 ? "błędy" : "błędów";
+  $("endList").innerHTML = M.map(([en, pl]) => { const n = miss(pl); return `<li class="${n ? "bad" : "ok"}"><span class="m">${n ? "✗" : "✓"}</span><span>${esc(pl)} <small>${esc(en)}</small>${n ? `<br><small>${n} ${word(n)} po drodze</small>` : ""}</span></li>`; }).join("");
+  $("retry").hidden = true;
+  dots(); score();
+  const c = $("end"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  $("again").focus({preventScroll: true});
+}
+
+function finish() {
+  if (months()) return finishMonths();
+  saveResult();
+  $("endSub").hidden = true;
+  const good = results.filter(r => r.ok).length, n = results.length, pct = good / n;
+  $("play").hidden = true; $("end").hidden = false;
+  $("endTitle").textContent = pct === 1 ? "Perfekcyjnie! Wszystko dobrze!" : pct >= .8 ? "Świetna robota!" : pct >= .5 ? "Nieźle, ćwicz dalej!" : "Spróbuj jeszcze raz!";
+  $("endTitle").className = "verdict " + (pct >= .5 ? "ok" : "bad");
+  $("endScore").textContent = `${good} / ${n}`;
+  $("endList").innerHTML = results.map(r => `<li class="${r.ok ? "ok" : "bad"}"><span class="m">${r.ok ? "✓" : "✗"}</span><span>${esc(r.pl)} <small>${esc(r.en)}</small>${r.ok ? "" : `<br><small>wpisano: <s>${esc(r.typed)}</s></small>`}</span></li>`).join("");
+  $("retry").hidden = good === n;
+  dots(); score();
+  const c = $("end"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  $("again").focus({preventScroll: true});
+}
+
+function dots() {
+  if (months()) {
+    const cur = !$("play").hidden && round[idx] ? round[idx][1] : null;
+    $("dots").style.gridTemplateColumns = "repeat(12, minmax(0, 1fr))";
+    $("dots").innerHTML = M.map(m => `<i class="${mastered.has(m[1]) ? "ok" : m[1] === cur ? "cur" : results.some(r => r.pl === m[1]) ? "bad" : ""}"></i>`).join("");
+    return;
+  }
+  $("dots").style.gridTemplateColumns = `repeat(${round.length}, minmax(0, 1fr))`;
+  $("dots").innerHTML = round.map((_, i) => {
+    const r = results[i];
+    return `<i class="${r ? (r.ok ? "ok" : "bad") : (i === idx && !$("play").hidden ? "cur" : "")}"></i>`;
+  }).join("");
+}
+function score() {
+  $("score").textContent = months() ? `${mastered.size} / 12` : `${results.filter(r => r.ok).length} / ${results.length}`;
+}
+
+const ALT = {KeyA:"ą",KeyC:"ć",KeyE:"ę",KeyL:"ł",KeyN:"ń",KeyO:"ó",KeyS:"ś",KeyX:"ź",KeyZ:"ż"};
+window.addEventListener("keydown", e => {
+  const alt = e.altKey || (e.getModifierState && e.getModifierState("AltGraph"));
+  const c = ALT[e.code];
+  if (!alt || !c || $("play").hidden) return;
+  e.preventDefault(); e.stopPropagation();
+  if (done) return;
+  const inp = $("inp"); inp.focus({preventScroll: true});
+  inp.value += c; onType();
+}, true);
+$("inp").addEventListener("input", onType);
+$("boxes").addEventListener("click", () => $("inp").focus());
+$("pl").addEventListener("click", e => {
+  const c = e.target.closest("button")?.dataset.c;
+  if (!c || done) return;
+  const inp = $("inp"); inp.value += c; onType(); inp.focus({preventScroll: true});
+});
+$("next").addEventListener("click", next);
+$("again").addEventListener("click", () => start());
+Gry.mountBar($("gbar"), { lang: "pl" });
+$("sets").addEventListener("click", e => {
+  const k = e.target.closest("button")?.dataset.k; if (!k) return;
+  set = k; try { localStorage.setItem("fiszki-set", k); } catch (err) {}
+  start();
+});
+$("retry").addEventListener("click", () => {
+  const wrong = new Set(results.filter(r => !r.ok).map(r => r.pl));
+  start([...W, ...M].filter(w => wrong.has(w[1])));
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (!$("play").hidden && done && !$("next").hidden) { e.preventDefault(); next(); }
+  else if (!$("end").hidden && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); start(); }
+});
+
+start();
+}
+</script>
+</body>
+</html>

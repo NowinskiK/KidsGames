@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gry do nauki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/* VOICE everyday learning for kids, bright and friendly
+   IDEA the cover of a school folder: two big game cards like stickers, a points tally underneath
+   PICTURE the two game cards, each with a small drawn illustration (letter tiles / a map pin on a continent)
+   COLOUR cobalt ground, white cards, sunny yellow accent, green for points
+   TYPE Fredoka titles + Nunito text
+   LAYOUT header with player bar; two cards side by side; stats and recent rounds below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#2350d8,#0f1d4d);--ink:light-dark(#12204a,#eef2ff);--card:light-dark(#fff,#18275e);--soft:light-dark(#5a678f,#a9b6e6);--line:light-dark(#d9e2ff,#2c3d80);--chip:light-dark(#f3f6ff,#0f1b48);--sun:#ffd23f;--ok:#1fa463;--red:#f0442b;--sea:light-dark(#a9d8f2,#0f3354);--land:light-dark(#fbf3d9,#2f4a6a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:22px max(16px,4vw) 36px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;color:#fff}
+h1{font:700 clamp(30px,5vw,46px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.game{display:flex;flex-direction:column;background:var(--card);color:var(--ink);text-decoration:none;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.18);transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.game:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.art{height:170px;display:block}
+.body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px}
+.body h2{font:600 28px/1.1 Fredoka,Nunito,sans-serif;margin:0}
+.body p{margin:0;color:var(--soft)}
+.stat{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-weight:800}
+.stat span{white-space:nowrap}
+.stat b{font-weight:900;color:var(--ok)}
+.panel{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.panel h2{font:600 24px/1.1 Fredoka,Nunito,sans-serif;margin:0 0 12px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;color:var(--soft);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line)}
+.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--soft);margin:0}
+.note{color:rgba(255,255,255,.78);font-size:14px;margin:0}
+@media(max-width:600px){.tbl .opt{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gry do nauki</h1>
+    <div id="gbar"></div>
+  </header>
+
+  <div class="games">
+    <a class="game" href="fiszki/">
+      <svg class="art" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="170" fill="#ffd23f"/>
+        <g font-family="Nunito,sans-serif" font-weight="900" font-size="38" text-anchor="middle">
+          <g transform="translate(70 52) rotate(-6)"><rect x="-28" y="-30" width="56" height="64" rx="10" fill="#1fa463"/><text y="16" fill="#fff">ż</text></g>
+          <g transform="translate(140 58) rotate(4)"><rect x="-28" y="-30" width="56" height="64" rx="10" fill="#fff"/><text y="16" fill="#12204a">a</text></g>
+          <g transform="translate(210 50) rotate(-3)"><rect x="-28" y="-30" width="56" height="64" rx="10" fill="#fff"/><text y="16" fill="#12204a">b</text></g>
+          <g transform="translate(280 60) rotate(5)"><rect x="-28" y="-30" width="56" height="64" rx="10" fill="#e5383b"/><text y="16" fill="#fff">e</text></g>
+        </g>
+        <g transform="translate(60 102)"><rect width="280" height="54" rx="12" fill="#fff"/><text x="22" y="36" font-family="Fredoka,sans-serif" font-weight="600" font-size="26" fill="#12204a">frog → żaba</text></g>
+      </svg>
+      <div class="body">
+        <h2>Fiszki</h2>
+        <p>Angielskie słowo, polska pisownia, litera po literze. Także miesiące i Twoje trudne słowa.</p>
+        <div class="stat" id="s-fiszki"></div>
+      </div>
+    </a>
+    <a class="game" href="mapa/">
+      <svg class="art" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="170" fill="var(--sea)"/>
+        <path d="M40 40 C90 10 150 30 190 22 C240 14 280 40 300 70 C320 100 300 140 250 150 C200 160 170 130 130 140 C90 150 50 130 45 100 C40 80 20 60 40 40Z" fill="var(--land)" stroke="#b9ab86" stroke-width="2"/>
+        <path d="M150 60 C170 52 200 58 205 78 C210 98 190 112 170 108 C150 104 135 76 150 60Z" fill="#f0442b" stroke="#9b1c0c" stroke-width="2"/>
+        <path d="M205 78 C230 70 260 80 262 100 C250 120 220 118 205 100Z" fill="var(--land)" stroke="#b9ab86" stroke-width="2"/>
+        <g transform="translate(330 60)"><path d="M0 -26 C14 -26 22 -16 22 -4 C22 12 0 34 0 34 C0 34 -22 12 -22 -4 C-22 -16 -14 -26 0 -26Z" fill="#12204a"/><circle cy="-4" r="8" fill="#ffd23f"/></g>
+      </svg>
+      <div class="body">
+        <h2>Zgadnij państwo</h2>
+        <p>Państwo zaznaczone na mapie kontynentu. Po polsku albo po angielsku.</p>
+        <div class="stat" id="s-mapa"></div>
+      </div>
+    </a>
+  </div>
+
+  <section class="panel">
+    <h2>Ostatnie rundy</h2>
+    <div id="recent"><p class="empty">Ładuję…</p></div>
+  </section>
+
+  <p class="note" id="note"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAMES = {fiszki: "Fiszki", mapa: "Zgadnij państwo"};
+const MODE = {words: "słówka", months: "miesiące", hard: "trudne słowa", eu: "Europa", as: "Azja", af: "Afryka", na: "Ameryka Płn.", sa: "Ameryka Płd.", oc: "Oceania", fill: "wypełnienie", line: "obrys", solo: "kontur", pl: "PL", en: "EN"};
+const mode = m => String(m).split(":").map(x => MODE[x] || x).join(" · ");
+const fmt = n => n.toLocaleString("pl-PL");
+
+async function paint() {
+  const tot = await Gry.totals();
+  for (const g of ["fiszki", "mapa"]) {
+    const s = tot[g], acc = s.answered ? Math.round(100 * s.correct / s.answered) : 0;
+    $("s-" + g).innerHTML = s.rounds
+      ? `<span><b>${fmt(s.points)}</b> pkt</span><span>${s.rounds} ${s.rounds === 1 ? "runda" : s.rounds % 10 >= 2 && s.rounds % 10 <= 4 && (s.rounds % 100 < 10 || s.rounds % 100 >= 20) ? "rundy" : "rund"}</span><span>${acc}% dobrze</span>`
+      : `<span>Jeszcze nie grano</span>`;
+  }
+  const rows = await Gry.recentRounds(10);
+  $("recent").innerHTML = rows.length
+    ? `<table class="tbl"><thead><tr><th>Gra</th><th class="opt">Tryb</th><th class="n">Wynik</th><th class="n">Punkty</th><th class="n opt">Kiedy</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(NAMES[r.game] || r.game)}</td><td class="opt">${esc(mode(r.mode))}</td><td class="n">${r.correct} / ${r.total}</td><td class="n">+${fmt(r.points)}</td><td class="n opt">${new Date(r.created_at).toLocaleDateString("pl-PL", {day: "numeric", month: "short"})}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="empty">Nie ma jeszcze żadnych rund. Wybierz grę powyżej!</p>`;
+  $("note").textContent = Gry.user ? "Wyniki zapisują się na Twoim koncie i są widoczne na każdym urządzeniu."
+    : Gry.configured ? "Zaloguj się przez Google, żeby wyniki zapisywały się na Twoim koncie. Bez logowania zapisują się tylko w tej przeglądarce."
+    : "Wyniki zapisują się w tej przeglądarce.";
+}
+Gry.mountBar($("gbar"), {lang: "pl"});
+Gry.onChange(paint);
+Gry.ready.then(paint);
+}
+</script>
+</body>
+</html>

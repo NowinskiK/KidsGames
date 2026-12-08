@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zgadnij państwo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/* VOICE everyday learning for kids 11–14, bright and playful but clear
+   IDEA a page from a school atlas: blue sea, pale land, one country picked out in red pen
+   PICTURE the continent map itself, large, with the mystery country highlighted (fill, outline or bare silhouette)
+   COLOUR deep ocean ground, atlas sea blue, warm pale land, red-orange target, sunny yellow buttons
+   TYPE Fredoka for titles and verdicts + Nunito for text and input
+   LAYOUT laptop: map left (wide), question panel right; phone: title, settings, map, then answer panel */
+:root{color-scheme:light dark;--bg:light-dark(#0d4a7a,#08213a);--ink:light-dark(#12233f,#eef3ff);--panel:light-dark(#ffffff,#13294a);--soft:light-dark(#5b6b88,#a7b6d4);--line:light-dark(#d6e0ef,#2a4268);--sea:light-dark(#a9d8f2,#0f3354);--land:light-dark(#fbf3d9,#2f4a6a);--land2:light-dark(#e5dcc4,#22384f);--edge:light-dark(#b9ab86,#4f6a8c);--hit:#f0442b;--sun:#ffd23f;--ok:#1fa463;--bad:#e5383b;--chip:light-dark(#f1f5fb,#0d2240)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(16px,3vw) 28px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;color:#fff}
+h1{font:700 clamp(26px,4.4vw,40px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:0}
+.hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.home{color:inherit;text-decoration:none;opacity:.7}
+.home:hover{opacity:1}
+.earned{font:700 22px/1.1 Fredoka,Nunito,sans-serif;color:var(--ok);margin:-4px 0 0}
+.earned:empty{display:none}
+.hr .seg button{height:36px;padding:0 12px}
+.score{font-weight:800;font-size:17px;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:999px;white-space:nowrap}
+.set{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{height:40px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.28);background:transparent;color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer;white-space:nowrap}
+.seg button:hover{border-color:#fff}
+.seg button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#12233f}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lbl{color:rgba(255,255,255,.75);font-weight:700;font-size:14px}
+select{height:40px;border-radius:999px;border:2px solid rgba(255,255,255,.28);background:var(--bg);color:#fff;font:800 15px Nunito,sans-serif;padding:0 12px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:stretch}
+.mapbox{position:relative;background:var(--sea);border-radius:20px;overflow:hidden;height:clamp(340px,68vh,680px);box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.mapbox path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.c-in{fill:var(--land);stroke:var(--edge);stroke-width:.8}
+.c-out{fill:var(--land2);stroke:var(--edge);stroke-width:.5;opacity:.75}
+.c-hit{fill:var(--hit);stroke:#9b1c0c;stroke-width:1.2}
+.c-line{fill:var(--land);stroke:var(--hit);stroke-width:3.2}
+.c-solo{fill:var(--hit);stroke:#9b1c0c;stroke-width:2}
+.ring{fill:color-mix(in srgb,var(--hit) 22%,transparent);stroke:var(--hit);stroke-width:3;vector-effect:non-scaling-stroke}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:0;background:var(--panel);color:var(--ink);font:900 22px Nunito,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.zoom button.sm{font-size:13px}
+.tag{position:absolute;left:12px;bottom:10px;background:var(--panel);color:var(--soft);font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
+.panel{background:var(--panel);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 rgba(0,0,0,.2);border-top:10px solid var(--sun)}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-weight:700;font-size:14px}
+.q{font:600 26px/1.1 Fredoka,Nunito,sans-serif;margin:0;letter-spacing:-.01em}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--line)}
+.dots i.cur{background:var(--sun)}
+.dots i.ok{background:var(--ok)}
+.dots i.bad{background:var(--bad)}
+#ans{width:100%;height:54px;border-radius:14px;border:2.5px solid var(--line);background:var(--chip);color:var(--ink);font:800 20px Nunito,sans-serif;padding:0 14px}
+#ans:focus{border-color:var(--bg)}
+#ans.ok{border-color:var(--ok)}
+#ans.bad{border-color:var(--bad)}
+.pl{display:flex;flex-wrap:wrap;gap:5px}
+.pl button{min-width:38px;height:38px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 17px Nunito,sans-serif;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--sun);color:#12233f;font:800 17px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c99a00;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+.btn.ghost{background:var(--chip);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.grow{flex:1 1 auto}
+#check{flex:1 1 100%}
+#askRow .ghost{flex:1 1 0}
+.hint{color:var(--soft);font-weight:700;margin:0;min-height:1.5em}
+.res{display:flex;flex-direction:column;gap:2px;min-height:58px}
+.verdict{font:700 24px/1.1 Fredoka,Nunito,sans-serif}
+.verdict.ok{color:var(--ok)}
+.verdict.bad{color:var(--bad)}
+.res b{font-weight:900}
+.end{display:flex;flex-direction:column;gap:12px}
+.big{font:700 clamp(54px,9vw,84px)/1 Fredoka,Nunito,sans-serif;margin:0;letter-spacing:-.03em}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}
+.list li{display:flex;gap:8px;padding:5px 10px;border-radius:10px;background:var(--chip);font-size:15px}
+.list .m{font-weight:900;flex:none;width:1.1em}
+.list .ok .m{color:var(--ok)}
+.list .bad .m{color:var(--bad)}
+.list small{color:var(--soft);font-size:13px}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--soft)}
+.foot{color:rgba(255,255,255,.72);font-size:13px;margin:0}
+[hidden]{display:none!important}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.mapbox{height:clamp(300px,52vh,520px)}}
+@media(prefers-reduced-motion:no-preference){.c-hit,.c-line,.c-solo,.ring{animation:pulse 1.6s ease-in-out 2}@keyframes pulse{50%{opacity:.55}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><a class="home" href="../" aria-label="Wszystkie gry / All games">←</a> <span data-t="h1">Zgadnij państwo z mapy</span></h1>
+    <div class="hr">
+      <div id="gbar"></div>
+      <div class="seg" id="langs" aria-label="Język / Language"><button type="button" data-k="pl">PL</button><button type="button" data-k="en">EN</button></div>
+      <div class="score" id="score">0 / 0</div>
+    </div>
+  </header>
+
+  <div class="set">
+    <div class="seg" id="conts" aria-label="Kontynent"></div>
+  </div>
+  <div class="set">
+    <span class="lbl" data-t="show">Pokaż jako:</span>
+    <div class="seg" id="modes" aria-label="Sposób zaznaczenia"></div>
+    <span class="lbl" data-t="count">Pytań:</span>
+    <select id="len" aria-label="Liczba pytań"><option value="10">10</option><option value="20" selected>20</option><option value="0" data-t="all">wszystkie</option></select>
+  </div>
+
+  <div class="main">
+    <div class="mapbox">
+      <svg id="map" role="img" aria-label="Mapa kontynentu z zaznaczonym państwem"></svg>
+      <div class="load" id="load" data-t="loading">Ładuję mapę…</div>
+      <div class="zoom">
+        <button type="button" id="zin" aria-label="Przybliż">+</button>
+        <button type="button" id="zout" aria-label="Oddal">−</button>
+        <button type="button" id="zreset" class="sm" data-t="whole">cała</button>
+      </div>
+      <span class="tag" id="tag"></span>
+    </div>
+
+    <aside class="panel">
+      <div id="game">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="meta"><span id="num"></span><span id="contName"></span></div>
+          <div class="dots" id="dots"></div>
+          <p class="q" data-t="q">Jak nazywa się zaznaczone państwo?</p>
+          <form id="form" autocomplete="off">
+            <input id="ans" type="text" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="Wpisz nazwę po polsku" data-tp="ph" aria-label="Nazwa państwa">
+          </form>
+          <div class="pl" id="pl" aria-label="Polskie litery"></div>
+          <p class="hint" id="hint"></p>
+          <div class="row" id="askRow">
+            <button class="btn grow" id="check" type="button" data-t="check">Sprawdź</button>
+            <button class="btn ghost" id="hintBtn" type="button" data-t="hintBtn">Podpowiedź</button>
+            <button class="btn ghost" id="skip" type="button" data-t="skip">Nie wiem</button>
+          </div>
+          <div class="res" id="res"></div>
+          <div class="row"><button class="btn grow" id="next" type="button" hidden>Dalej →</button></div>
+        </div>
+      </div>
+      <div class="end" id="end" hidden>
+        <p class="verdict" id="endTitle"></p>
+        <p class="big" id="endScore"></p>
+        <p class="earned" id="earned"></p>
+        <ul class="list" id="endList"></ul>
+        <div class="row">
+          <button class="btn grow" id="again" type="button" data-t="again">Nowa runda</button>
+          <button class="btn ghost" id="retry" type="button" data-t="retry">Powtórz błędne</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <p class="foot" data-t="foot">Mapę można przybliżać kółkiem myszy lub dwoma palcami. Małe państwa są dodatkowo zaznaczone kółkiem. Drobne literówki i brak polskich znaków są akceptowane. Granice: Natural Earth.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/store.js"></script>
+<script>
+{
+const CONT = {
+  eu:{lon:[-25,45], lat:[34,71]},
+  as:{lon:[25,150], lat:[-11,56]},
+  af:{lon:[-26,58], lat:[-36,38]},
+  na:{lon:[-170,-52], lat:[6,72]},
+  sa:{lon:[-82,-34], lat:[-56,13]},
+  oc:{lon:[110,200], lat:[-48,20]}
+};
+const MODES = ["fill", "line", "solo"];
+const T = {
+  pl: {title:"Zgadnij państwo", h1:"Zgadnij państwo z mapy", show:"Pokaż jako:", count:"Pytań:", all:"wszystkie", loading:"Ładuję mapę…", loadErr:"Nie udało się wczytać mapy. Odśwież stronę.", whole:"cała",
+    q:"Jak nazywa się zaznaczone państwo?", ph:"Wpisz nazwę po polsku", check:"Sprawdź", hintBtn:"Podpowiedź", skip:"Nie wiem", next:"Dalej →", result:"Zobacz wynik →", again:"Nowa runda", retry:"Powtórz błędne",
+    foot:"Mapę można przybliżać kółkiem myszy lub dwoma palcami. Małe państwa są dodatkowo zaznaczone kółkiem. Drobne literówki i brak polskich znaków są akceptowane. Granice: Natural Earth.",
+    cont:{eu:"Europa", as:"Azja", af:"Afryka", na:"Ameryka Północna", sa:"Ameryka Południowa", oc:"Australia i Oceania", hard:"Moje trudne"}, noHard:"Brak trudnych państw. Zagraj najpierw kilka rund!", pts:"pkt",
+    modes:{fill:"Wypełnienie", line:"Obrys", solo:"Sam kontur"}, solo:"Kształt bez sąsiadów",
+    num:(i, n) => `Pytanie ${i} z ${n}`, okExact:"Brawo, dobrze!", ok:"Dobrze!", spell:"Poprawna pisownia:", gave:"Nic nie szkodzi.", wrong:"Niestety, nie.", itIs:"To jest",
+    hint:(c, n, multi) => `Zaczyna się na „${c}”, ma ${n} liter${multi ? " i składa się z kilku wyrazów" : ""}.`,
+    end:["Mistrz geografii!", "Świetny wynik!", "Nieźle, ćwicz dalej!", "Spróbuj jeszcze raz!"], hinted:"(z podpowiedzią)", typed:"wpisano:"},
+  en: {title:"Guess the Country", h1:"Guess the country on the map", show:"Show as:", count:"Questions:", all:"all", loading:"Loading map…", loadErr:"Could not load the map. Refresh the page.", whole:"all",
+    q:"What is the highlighted country called?", ph:"Type the name in English", check:"Check", hintBtn:"Hint", skip:"I don't know", next:"Next →", result:"See results →", again:"New round", retry:"Retry mistakes",
+    foot:"Zoom the map with the mouse wheel or two fingers. Small countries are also marked with a circle. Small typos are accepted. Borders: Natural Earth.",
+    cont:{eu:"Europe", as:"Asia", af:"Africa", na:"North America", sa:"South America", oc:"Australia and Oceania", hard:"My hardest"}, noHard:"No difficult countries yet. Play a few rounds first!", pts:"pts",
+    modes:{fill:"Filled", line:"Outline", solo:"Shape only"}, solo:"Shape without neighbours",
+    num:(i, n) => `Question ${i} of ${n}`, okExact:"Well done, correct!", ok:"Correct!", spell:"Correct spelling:", gave:"No problem.", wrong:"Sorry, no.", itIs:"This is",
+    hint:(c, n, multi) => `It starts with “${c}” and has ${n} letters${multi ? " in several words" : ""}.`,
+    end:["Geography master!", "Great score!", "Not bad, keep practising!", "Try again!"], hinted:"(with a hint)", typed:"you typed:"}
+};
+let lang = "pl";
+const t = k => T[lang][k];
+const nameOf = f => lang === "en" ? f.properties.e : f.properties.n;
+const aliasesOf = f => lang === "en" ? (f.properties.ea || []) : (f.properties.a || []);
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").replace(/[^a-z]/g,"");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lev = (a, b) => { const d = Array.from({length: a.length + 1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let detail = {}, feats = [], cont = "eu", mode = "fill", round = [], idx = 0, results = [], done = false, hinted = false;
+let pref = {}; try { pref = JSON.parse(localStorage.getItem("zgadnij-panstwo") || "{}"); } catch (e) {}
+if (CONT[pref.cont] || pref.cont === "hard") cont = pref.cont;
+const keyOf = f => f.properties.n === "Kosowo" ? "XK" : f.id;
+const MULT = {fill: 1, line: 1.5, solo: 2};
+if (MODES.includes(pref.mode)) mode = pref.mode;
+if (T[pref.lang]) lang = pref.lang;
+if (pref.len != null) $("len").value = String(pref.len);
+const save = () => { try { localStorage.setItem("zgadnij-panstwo", JSON.stringify({cont, mode, lang, len: $("len").value})); } catch (e) {} };
+
+function applyLang() {
+  document.documentElement.lang = lang; document.title = t("title");
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = t(e.dataset.tp));
+  $("conts").innerHTML = [...Object.keys(CONT), "hard"].map(k => `<button type="button" data-k="${k}">${t("cont")[k]}</button>`).join("");
+  $("modes").innerHTML = MODES.map(k => `<button type="button" data-k="${k}">${t("modes")[k]}</button>`).join("");
+  $("pl").hidden = lang !== "pl";
+  $("ans").autocapitalize = "sentences";
+  pressed();
+  Gry.setLang(lang);
+}
+$("pl").innerHTML = [..."ąćęłńóśźż"].map(c => `<button type="button" data-c="${c}">${c}</button>`).join("");
+const pressed = () => {
+  $("conts").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === cont));
+  $("modes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === mode));
+  $("langs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === lang));
+};
+
+const svg = d3.select("#map"), g = svg.append("g");
+const zoom = d3.zoom().scaleExtent([1, 12]).on("zoom", e => { g.attr("transform", e.transform); g.selectAll(".ring").attr("r", 14 / e.transform.k); });
+svg.call(zoom);
+$("zin").onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1.6);
+$("zout").onclick = () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6);
+$("zreset").onclick = () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity);
+
+function gridFor(c) {
+  const pts = [];
+  for (let x = c.lon[0]; x <= c.lon[1]; x += 5) for (let y = c.lat[0]; y <= c.lat[1]; y += 4) pts.push([x > 180 ? x - 360 : x, y]);
+  return {type: "MultiPoint", coordinates: pts};
+}
+
+function mainPart(f) {
+  if (f.geometry.type !== "MultiPolygon") return f;
+  const polys = f.geometry.coordinates.map(c => ({type: "Feature", geometry: {type: "Polygon", coordinates: c}}));
+  polys.forEach(p => { p.a = d3.geoArea(p); p.c = d3.geoCentroid(p); });
+  const big = polys.reduce((m, p) => p.a > m.a ? p : m);
+  const keep = polys.filter(p => p.a > big.a * 0.2 || d3.geoDistance(p.c, big.c) < 0.6);
+  return {type: "Feature", geometry: {type: "MultiPolygon", coordinates: keep.map(p => p.geometry.coordinates)}};
+}
+
+function draw() {
+  if (!feats.length || !round.length) return;
+  const el = $("map"), W = el.clientWidth, H = el.clientHeight;
+  if (!W || !H) return;
+  const target = round[Math.min(idx, round.length - 1)];
+  const ck = cont === "hard" ? target.properties.c : cont, c = CONT[ck];
+  const proj = d3.geoAzimuthalEqualArea().clipAngle(90);
+  const path = d3.geoPath(proj);
+  g.selectAll("*").remove();
+  if (mode === "solo") {
+    const key = target.properties.n === "Kosowo" ? "Kosowo" : target.id;
+    const shape = detail[key] ? {type: "Feature", geometry: detail[key]} : target;
+    const part = mainPart(shape);
+    const ctr = d3.geoCentroid(part);
+    proj.rotate([-ctr[0], -ctr[1]]).fitExtent([[40, 40], [W - 40, H - 40]], part);
+    g.append("path").attr("class", "c-solo").attr("d", path(shape));
+  } else {
+    const cx = (c.lon[0] + c.lon[1]) / 2, cy = (c.lat[0] + c.lat[1]) / 2;
+    proj.rotate([-cx, -cy]).fitExtent([[14, 14], [W - 14, H - 14]], gridFor(c));
+    g.selectAll("path.cty").data(feats).join("path")
+      .attr("class", f => f === target ? (mode === "fill" ? "c-hit" : "c-line") : (f.properties.c === ck ? "c-in" : "c-out"))
+      .attr("d", path);
+    g.selectAll(".c-hit,.c-line").raise();
+    const [[x0, y0], [x1, y1]] = path.bounds(mainPart(target));
+    if (Math.max(x1 - x0, y1 - y0) < 14) {
+      const p = proj(d3.geoCentroid(mainPart(target)));
+      if (p) g.append("circle").attr("class", "ring").attr("cx", p[0]).attr("cy", p[1]).attr("r", 14);
+    }
+  }
+  $("tag").textContent = mode === "solo" ? t("solo") : t("cont")[ck];
+  svg.call(zoom.transform, d3.zoomIdentity);
+}
+const ro = new ResizeObserver(() => draw());
+ro.observe($("map"));
+
+function pool() { return feats.filter(f => f.properties.c === cont); }
+
+async function start(list) {
+  const n = +$("len").value;
+  if (cont === "hard" && !list) {
+    const weak = await Gry.weakItems("mapa", n || 30), keys = new Set(weak.map(w => w.item));
+    list = feats.filter(f => keys.has(keyOf(f)));
+    if (!list.length) { Gry.toast(t("noHard")); cont = "eu"; return start(); }
+  }
+  round = shuffle(list || pool());
+  if (n && !list) round = round.slice(0, n);
+  idx = 0; results = [];
+  $("game").hidden = false; $("end").hidden = true;
+  pressed(); save(); show();
+}
+
+function show() {
+  done = false; hinted = false;
+  $("num").textContent = t("num")(idx + 1, round.length);
+  $("contName").textContent = t("cont")[cont === "hard" ? round[idx].properties.c : cont];
+  const a = $("ans"); a.value = ""; a.disabled = false; a.className = "";
+  $("hint").textContent = ""; $("res").innerHTML = "";
+  $("askRow").hidden = false; $("next").hidden = true;
+  dots(); score(); draw();
+  a.focus({preventScroll: true});
+}
+
+function judge(input, f) {
+  const names = [nameOf(f), ...aliasesOf(f)];
+  const raw = input.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!raw) return null;
+  if (names.some(n => n.toLowerCase() === raw)) return "exact";
+  const x = norm(raw);
+  if (names.some(n => norm(n) === x)) return "near";
+  if (names.some(n => { const m = norm(n); const tol = m.length >= 12 ? 2 : m.length >= 6 ? 1 : 0; return lev(x, m) <= tol; })) return "near";
+  return "wrong";
+}
+
+function check(give) {
+  if (done) return;
+  const f = round[idx], input = $("ans").value;
+  const v = give ? "wrong" : judge(input, f);
+  if (!v) { $("ans").focus(); return; }
+  done = true;
+  const ok = v !== "wrong";
+  results.push({f, n: nameOf(f), typed: give ? "" : input.trim(), ok, hinted});
+  $("ans").disabled = true; $("ans").className = ok ? "ok" : "bad";
+  const name = `<b>${esc(nameOf(f))}</b>`;
+  $("res").innerHTML = ok
+    ? `<span class="verdict ok">${v === "exact" ? t("okExact") : t("ok")}</span>${v === "near" ? `<span>${t("spell")} ${name}</span>` : ""}`
+    : `<span class="verdict bad">${give ? t("gave") : t("wrong")}</span><span>${t("itIs")} ${name}.</span>`;
+  $("askRow").hidden = true; $("next").hidden = false;
+  $("next").textContent = idx + 1 < round.length ? t("next") : t("result");
+  $("next").focus({preventScroll: true});
+  dots(); score();
+}
+
+function next() { if (idx + 1 < round.length) { idx++; show(); } else finish(); }
+
+function finish() {
+  const good = results.filter(r => r.ok).length, n = results.length, pct = good / n;
+  $("game").hidden = true; $("end").hidden = false;
+  $("endTitle").textContent = t("end")[pct === 1 ? 0 : pct >= .8 ? 1 : pct >= .5 ? 2 : 3];
+  $("endTitle").className = "verdict " + (pct >= .5 ? "ok" : "bad");
+  $("endScore").textContent = `${good} / ${n}`;
+  $("endList").innerHTML = results.map(r => `<li class="${r.ok ? "ok" : "bad"}"><span class="m">${r.ok ? "✓" : "✗"}</span><span>${esc(r.n)}${r.hinted ? ` <small>${t("hinted")}</small>` : ""}${!r.ok && r.typed ? `<br><small>${t("typed")} ${esc(r.typed)}</small>` : ""}</span></li>`).join("");
+  $("retry").hidden = good === n;
+  const pts = Math.round(results.reduce((s, r) => s + (r.ok ? (r.hinted ? 5 : 10) : 0), 0) * MULT[mode]);
+  $("earned").textContent = `+${pts} ${t("pts")}`;
+  Gry.saveRound({
+    game: "mapa", mode: `${cont}:${mode}:${lang}`, total: n, correct: good, points: pts,
+    answers: results.map(r => ({ item: keyOf(r.f), correct: r.ok, typed: r.typed || null }))
+  }).then(r => { if (r && r.ok === false) Gry.toast(Gry.t("saveErr")); });
+  score(); $("again").focus({preventScroll: true});
+}
+
+function dots() {
+  $("dots").innerHTML = round.map((_, i) => { const r = results[i]; return `<i class="${r ? (r.ok ? "ok" : "bad") : (i === idx ? "cur" : "")}"></i>`; }).join("");
+}
+function score() { $("score").textContent = `${results.filter(r => r.ok).length} / ${results.length}`; }
+
+$("conts").addEventListener("click", e => { const k = e.target.closest("button")?.dataset.k; if (k) { cont = k; start(); } });
+$("langs").addEventListener("click", e => { const k = e.target.closest("button")?.dataset.k; if (k && k !== lang) { lang = k; applyLang(); if (feats.length) start(); else save(); } });
+$("modes").addEventListener("click", e => { const k = e.target.closest("button")?.dataset.k; if (k) { mode = k; pressed(); save(); draw(); } });
+$("len").addEventListener("change", () => start());
+$("form").addEventListener("submit", e => { e.preventDefault(); check(false); });
+$("check").addEventListener("click", () => check(false));
+$("skip").addEventListener("click", () => check(true));
+$("hintBtn").addEventListener("click", () => {
+  const n = nameOf(round[idx]), letters = n.replace(/[^\p{L}]/gu, "").length;
+  hinted = true;
+  $("hint").textContent = t("hint")(n[0], letters, n.trim().includes(" "));
+  $("ans").focus();
+});
+$("pl").addEventListener("click", e => {
+  const c = e.target.closest("button")?.dataset.c; if (!c || done) return;
+  const a = $("ans"), s = a.selectionStart ?? a.value.length;
+  a.value = a.value.slice(0, s) + c + a.value.slice(a.selectionEnd ?? s);
+  a.focus(); a.setSelectionRange(s + 1, s + 1);
+});
+$("next").addEventListener("click", next);
+$("again").addEventListener("click", () => start());
+$("retry").addEventListener("click", () => { start(results.filter(r => !r.ok).map(r => r.f)); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && done && !$("game").hidden && document.activeElement !== $("next")) { e.preventDefault(); next(); } });
+
+Gry.mountBar($("gbar"), { lang });
+applyLang();
+fetch("detail.json").then(r => r.json()).then(d => { detail = d; draw(); }).catch(() => {});
+fetch("countries.json").then(r => r.json()).then(topo => {
+  feats = topojson.feature(topo, topo.objects.countries).features.filter(f => f.properties.n || f.id !== "010");
+  $("load").hidden = true;
+  start();
+}).catch(() => { $("load").textContent = t("loadErr"); });
+}
+</script>
+</body>
+</html>
