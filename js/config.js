@@ -5,6 +5,6 @@
 //
 // Dopóki pola są puste, gry działają w trybie lokalnym: postępy zapisują się tylko w tej przeglądarce.
 window.GRY_CONFIG = {
-  supabaseUrl: "",      // np. "https://abcdefghijklmno.supabase.co"
-  supabaseAnonKey: ""   // np. "eyJhbGciOi..." albo "sb_publishable_..."
+  supabaseUrl: "https://vgptrcuzeybolwlrphkp.supabase.co",
+  supabaseAnonKey: "sb_publishable_HhFCv46AFp2msEvwWFiwLg_XWVlG04d"
 };
