@@ -19,6 +19,8 @@ css/home.css          wygląd strony startowej
 css/fiszki.css        wygląd fiszek
 css/mapa.css          wygląd gry z mapą
 css/player-bar.css    pasek gracza (logowanie, punkty), wspólny dla wszystkich stron
+privacy.html          Privacy Policy (wymagane przez Google przy publicznym logowaniu)
+terms.html            Terms of Service
 icons/                ikona strony (karta przeglądarki, ekran główny telefonu)
 site.webmanifest      ustawienia „Dodaj do ekranu głównego”
 js/config.js          adres i klucz publiczny Supabase  ← do uzupełnienia
