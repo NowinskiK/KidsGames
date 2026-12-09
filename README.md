@@ -15,6 +15,10 @@ fiszki/index.html     gra z fiszkami
 mapa/index.html       gra z mapą
 mapa/countries.json   granice państw (Natural Earth, 1:50m) z nazwami PL/EN
 mapa/detail.json      dokładniejsze kształty małych państw (tryb „sam kontur”)
+css/home.css          wygląd strony startowej
+css/fiszki.css        wygląd fiszek
+css/mapa.css          wygląd gry z mapą
+css/player-bar.css    pasek gracza (logowanie, punkty), wspólny dla wszystkich stron
 js/config.js          adres i klucz publiczny Supabase  ← do uzupełnienia
 js/store.js           logowanie, zapis wyników, pasek gracza
 supabase/schema.sql   tabele i reguły dostępu w bazie

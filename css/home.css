@@ -1,0 +1,34 @@
+/* VOICE everyday learning for kids, bright and friendly
+   IDEA the cover of a school folder: two big game cards like stickers, a points tally underneath
+   PICTURE the two game cards, each with a small drawn illustration (letter tiles / a map pin on a continent)
+   COLOUR cobalt ground, white cards, sunny yellow accent, green for points
+   TYPE Fredoka titles + Nunito text
+   LAYOUT header with player bar; two cards side by side; stats and recent rounds below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#2350d8,#0f1d4d);--ink:light-dark(#12204a,#eef2ff);--card:light-dark(#fff,#18275e);--soft:light-dark(#5a678f,#a9b6e6);--line:light-dark(#d9e2ff,#2c3d80);--chip:light-dark(#f3f6ff,#0f1b48);--sun:#ffd23f;--ok:#1fa463;--red:#f0442b;--sea:light-dark(#a9d8f2,#0f3354);--land:light-dark(#fbf3d9,#2f4a6a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:22px max(16px,4vw) 36px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;color:#fff}
+h1{font:700 clamp(30px,5vw,46px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.game{display:flex;flex-direction:column;background:var(--card);color:var(--ink);text-decoration:none;border-radius:22px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.18);transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.game:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.art{height:170px;display:block}
+.body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px}
+.body h2{font:600 28px/1.1 Fredoka,Nunito,sans-serif;margin:0}
+.body p{margin:0;color:var(--soft)}
+.stat{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-weight:800}
+.stat span{white-space:nowrap}
+.stat b{font-weight:900;color:var(--ok)}
+.panel{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.panel h2{font:600 24px/1.1 Fredoka,Nunito,sans-serif;margin:0 0 12px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;color:var(--soft);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line)}
+.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--soft);margin:0}
+.note{color:rgba(255,255,255,.78);font-size:14px;margin:0}
+@media(max-width:600px){.tbl .opt{display:none}}
