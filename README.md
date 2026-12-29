@@ -25,6 +25,8 @@ icons/                ikona strony (karta przeglądarki, ekran główny telefonu
 site.webmanifest      ustawienia „Dodaj do ekranu głównego”
 js/config.js          adres i klucz publiczny Supabase  ← do uzupełnienia
 js/store.js           logowanie, zapis wyników, pasek gracza
+js/version.js         numer wersji na dole strony
+version.json          szablon wersji: datę i commit wstawia GitHub Pages przy publikacji
 supabase/schema.sql   tabele i reguły dostępu w bazie
 ```
 

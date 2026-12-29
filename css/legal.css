@@ -14,5 +14,5 @@ h2{font:600 22px/1.2 Fredoka,Nunito,sans-serif;margin:28px 0 8px}
 p,li{margin:0 0 10px}
 ul{padding-left:1.3em;margin:0 0 10px}
 a{color:inherit;text-underline-offset:3px}
-.foot{color:rgba(255,255,255,.8);font-size:14px;margin:18px 0 0}
+.foot{color:rgba(255,255,255,.8);font-size:14px;margin:18px 0 0;text-align:center}
 .foot a{color:#fff}
