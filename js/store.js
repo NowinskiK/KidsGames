@@ -68,12 +68,15 @@
   async function signOut() { if (sb) await sb.auth.signOut(); setUser(null); }
 
   // ---------- zapis i odczyt ----------
-  // Co gracz zrobił dziś (od północy czasu lokalnego) z podanymi elementami: { element: "done" | "missed" }
+  // Co gracz zrobił dziś (od północy czasu lokalnego) z elementami gry (wszystkimi albo tylko podanymi): { element: "done" | "missed" }
   async function todayStatus(game, items) {
+    await ready;
     const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
     let rows;
     if (user) {
-      const { data, error } = await sb.from("answers").select("item,correct").eq("game", game).gte("created_at", midnight.toISOString()).in("item", [...new Set(items)]);
+      let q = sb.from("answers").select("item,correct").eq("game", game).gte("created_at", midnight.toISOString());
+      if (items) q = q.in("item", [...new Set(items)]);
+      const { data, error } = await q;
       if (error) throw error;
       rows = data || [];
     } else {
@@ -216,7 +219,7 @@
   }
 
   window.Gry = {
-    configured, ready, signIn, signOut, saveRound, totals, recentRounds, weakItems, mountBar, toast,
+    configured, ready, signIn, signOut, saveRound, totals, recentRounds, todayStatus, weakItems, mountBar, toast,
     get user() { return user; },
     setLang(l) { if (TXT[l]) { lang = l; emit(); } },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },

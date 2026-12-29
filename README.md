@@ -2,7 +2,7 @@
 
 Dwie gry edukacyjne dla dzieci, jako statyczna strona WWW:
 
-- **Fiszki**: angielskie słowo, dziecko wpisuje polski odpowiednik litera po literze. Tryby: 20 losowych słówek, miesiące (do skutku) i „Moje trudne słowa”.
+- **Fiszki**: angielskie słowo, dziecko wpisuje polski odpowiednik litera po literze. Tryby: 20 losowych słówek z 300 (najpierw te jeszcze dziś niezaliczone), miesiące (do skutku) i „Moje trudne słowa”.
 - **Zgadnij państwo**: państwo zaznaczone na mapie kontynentu, odpowiedź po polsku albo po angielsku. Tryby: wypełnienie, obrys, sam kontur oraz „Moje trudne”.
 
 Gracz loguje się kontem Google. Punkty, wyniki rund i statystyka błędów zapisują się w bazie Supabase, więc są dostępne na każdym urządzeniu. Bez logowania gry też działają, ale wyniki zapisują się wtedy tylko w danej przeglądarce.
