@@ -34,13 +34,14 @@
     </div>
     <div class="pl" id="pl" aria-label="Polskie litery"></div>
     <div class="result" id="result"></div>
-    <div class="row"><button class="btn" id="next" hidden>Dalej →</button></div>
+    <div class="row"><button class="btn ghost" id="skip" type="button">Nie wiem</button><button class="btn" id="next" hidden>Dalej →</button></div>
   </section>
 
   <section class="card pop" id="end" hidden>
     <p class="verdict" id="endTitle"></p>
     <p class="big" id="endScore"></p>
     <p class="earned" id="earned"></p>
+    <p class="sub" id="earnedNote" hidden></p>
     <p class="sub" id="endSub" hidden></p>
     <ul class="list" id="endList"></ul>
     <div class="row">
@@ -49,7 +50,7 @@
     </div>
   </section>
 
-  <p class="foot">Kliknij kratki i pisz. Wynik pojawia się po wpisaniu całego słowa. Enter = dalej.</p>
+  <p class="foot">Kliknij kratki i pisz. Wynik pojawia się po wpisaniu całego słowa, a po błędzie trzeba je przepisać. Każde słowo daje punkty raz dziennie. Enter = dalej.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -75,7 +76,9 @@ const $ = id => document.getElementById(id);
 const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l");
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-let round = [], idx = 0, results = [], done = false, set = "words", mastered = new Set();
+// copying: po błędzie gracz przepisuje poprawne słowo; copied: już przepisał
+let round = [], idx = 0, results = [], done = true, set = "words", mastered = new Set(), copying = false, copied = false;
+let uid = null, roundId = null, savingId = null, seq = 0, timer = 0;
 try { const v = localStorage.getItem("fiszki-set"); if (v === "months" || v === "hard") set = v; } catch (e) {}
 const months = () => set === "months";
 const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -83,15 +86,50 @@ const pressed = () => $("sets").querySelectorAll("button").forEach(b => b.setAtt
 
 $("pl").innerHTML = [...PL].map(c => `<button type="button" data-c="${c}">${c}</button>`).join("");
 
+// ---------- runda w toku: zapis po każdej odpowiedzi, żeby F5 ani zmiana trybu nie kasowały błędów ----------
+const stateKey = () => `fiszki-round-v1:${uid}`;
+const loadStates = () => { try { return JSON.parse(localStorage.getItem(stateKey())) || {}; } catch (e) { return {}; } };
+const storeStates = s => { try { localStorage.setItem(stateKey(), JSON.stringify(s)); } catch (e) {} };
+function persist() {
+  const s = loadStates();
+  s[set] = {id: roundId, round: round.map(w => w[1]), idx, copied, results};
+  storeStates(s);
+}
+function forget(mode, id) {
+  const s = loadStates();
+  if (s[mode] && s[mode].id === id) { delete s[mode]; storeStates(s); }
+}
+function resume() {
+  const s = loadStates()[set];
+  if (!s || s.id === savingId || !Array.isArray(s.round) || !Array.isArray(s.results)) return false;
+  const words = s.round.map(pl => [...W, ...M].find(w => w[1] === pl));
+  if (!words.length || words.some(w => !w) || !words[s.idx] || s.results.length < s.idx || s.results.length > s.idx + 1) return false;
+  seq++;
+  round = words; idx = s.idx; results = s.results; roundId = s.id;
+  mastered = new Set(months() ? results.filter(r => r.ok).map(r => r.pl) : []);
+  pressed();
+  $("end").hidden = true; $("play").hidden = false;
+  if (results.length === idx) show();
+  else if (results[idx].ok || s.copied) next();
+  else { show(); startCopy(); }
+  return true;
+}
+function open() { if (!resume()) start(); }
+
 async function start(list) {
+  const my = ++seq;
+  clearTimeout(timer); done = true;
   if (set === "hard" && !list) {
     const weak = await Gry.weakItems("fiszki", ROUND);
+    if (my !== seq) return;
     const all = [...W, ...M], pick = weak.map(w => all.find(x => x[1] === w.item)).filter(Boolean);
-    if (!pick.length) { Gry.toast("Brak trudnych słów. Zagraj najpierw kilka rund!"); set = "words"; return start(); }
+    if (!pick.length) { Gry.toast("Brak trudnych słów. Zagraj najpierw kilka rund!"); set = "words"; return open(); }
     list = pick;
   }
   round = months() ? shuffle(M) : shuffle(list || W).slice(0, ROUND);
-  idx = 0; results = []; mastered = new Set();
+  idx = 0; results = []; mastered = new Set(); copied = false;
+  roundId = `${Date.now()}-${Math.random()}`;
+  persist();
   pressed();
   $("end").hidden = true; $("play").hidden = false;
   show();
@@ -101,14 +139,15 @@ function letters(w) { return w.replace(/ /g, ""); }
 
 function show() {
   const [en, pl, cat] = round[idx];
-  done = false;
+  clearTimeout(timer);
+  done = false; copying = false; copied = false;
   $("num").textContent = months() ? `Opanowane: ${mastered.size} z 12` : `Słowo ${idx + 1} z ${round.length}`;
   $("cat").textContent = cat;
   $("en").textContent = en;
   const n = letters(pl).length;
   $("hint").textContent = `${n} ${n < 5 ? "litery" : "liter"}${pl.includes(" ") ? " · dwa wyrazy" : ""}`;
   $("result").innerHTML = "";
-  $("next").hidden = true;
+  $("next").hidden = true; $("skip").hidden = false;
   const inp = $("inp");
   inp.value = ""; inp.maxLength = n; inp.disabled = false;
   $("boxes").style.gridTemplateColumns = `repeat(${pl.length}, minmax(0, 52px))`;
@@ -140,49 +179,78 @@ function onType() {
   const inp = $("inp"), n = letters(round[idx][1]).length;
   inp.value = inp.value.toLowerCase().replace(/[^a-ząćęłńóśźż]/g, "").slice(0, n);
   render();
-  if (inp.value.length === n) { done = true; setTimeout(check, 220); }
+  if (inp.value.length === n) { done = true; timer = setTimeout(copying ? checkCopy : check, 220); }
 }
 
-function check() {
-  const [en, pl] = round[idx], target = letters(pl), val = $("inp").value;
+function check(give) {
+  const [en, pl] = round[idx], target = letters(pl), val = give === true ? "" : $("inp").value;
   const marks = [...target].map((c, i) => val[i] === c);
   const ok = val === target;
-  render(marks);
-  $("inp").disabled = true;
+  done = true;
   results.push({en, pl, typed: val, ok});
   if (months()) {
     if (ok) mastered.add(pl);
     else { const lo = idx + 2, hi = round.length, at = lo <= hi ? lo + Math.floor(Math.random() * (hi - lo + 1)) : hi; round.splice(at, 0, round[idx]); }
   }
-  let html;
-  if (ok) html = `<span class="verdict ok">Brawo, dobrze!</span>`;
-  else if (months()) html = `<span class="verdict bad">${strip(val) === strip(target) ? "Prawie! Uważaj na polskie znaki." : "Niestety, źle."}</span><span class="answer">Poprawnie: <b></b></span><span class="answer">Ten miesiąc wróci jeszcze w tej rundzie.</span>`;
-  else if (strip(val) === strip(target)) html = `<span class="verdict bad">Prawie! Uważaj na polskie znaki.</span><span class="answer">Poprawnie: <b></b></span>`;
-  else html = `<span class="verdict bad">Niestety, źle.</span><span class="answer">Poprawnie: <b></b></span>`;
-  $("result").innerHTML = html;
-  const b = $("result").querySelector("b"); if (b) b.textContent = pl;
+  persist();
+  dots(); score();
+  if (!ok) { startCopy(); return; }
+  render(marks);
+  $("result").innerHTML = `<span class="verdict ok">Brawo, dobrze!</span>`;
+  showNext();
+}
+
+function startCopy() {
+  const pl = round[idx][1], val = results[idx].typed;
+  copying = true; done = false;
+  $("skip").hidden = true;
+  $("hint").innerHTML = `<span class="copy">Przepisz poprawnie: <b>${esc(pl)}</b></span>`;
+  const verdict = !val ? "Nic nie szkodzi, zapamiętaj to słowo." : strip(val) === strip(letters(pl)) ? "Prawie! Uważaj na polskie znaki." : "Niestety, źle.";
+  $("result").innerHTML = `<span class="verdict bad">${verdict}</span>`
+    + (val ? `<span class="answer">Wpisano: <s>${esc(val)}</s></span>` : "")
+    + (months() ? `<span class="answer">Ten miesiąc wróci jeszcze w tej rundzie.</span>` : "");
+  // pole zostaje aktywne, żeby na telefonie nie chowała się klawiatura
+  const inp = $("inp"); inp.value = ""; render(); inp.focus({preventScroll: true});
+}
+
+function checkCopy() {
+  const target = letters(round[idx][1]), inp = $("inp"), val = inp.value;
+  render([...target].map((c, i) => val[i] === c));
+  if (val === target) {
+    copied = true; persist();
+    $("result").innerHTML = `<span class="verdict ok">Dobrze przepisane!</span>`;
+    showNext();
+    return;
+  }
+  $("result").innerHTML = `<span class="verdict bad">Jeszcze raz: porównaj litera po literze.</span>`;
+  timer = setTimeout(() => { inp.value = ""; done = false; render(); }, 1100);
+}
+
+function showNext() {
+  $("inp").disabled = true; $("skip").hidden = true;
   $("next").textContent = idx + 1 < round.length ? "Dalej →" : "Zobacz wynik →";
   $("next").hidden = false; $("next").focus({preventScroll: true});
-  dots(); score();
 }
 
 function next() {
-  if (idx + 1 < round.length) { idx++; show(); } else finish();
+  if (idx + 1 < round.length) { idx++; copied = false; persist(); show(); } else finish();
 }
 
-function pointsOf() {
-  if (!months()) return results.filter(r => r.ok).length * 10;
-  const missed = new Set(); let p = 0;
-  results.forEach(r => { if (r.ok) p += missed.has(r.pl) ? 5 : 10; else missed.add(r.pl); });
-  return p;
-}
 function saveResult() {
-  const pts = pointsOf();
-  $("earned").textContent = `+${pts} pkt`;
+  const id = savingId = roundId, mode = set;
+  $("earned").textContent = ""; $("earnedNote").hidden = true;
   Gry.saveRound({
-    game: "fiszki", mode: set, total: results.length, correct: results.filter(r => r.ok).length, points: pts,
-    answers: results.map(r => ({ item: r.pl, correct: r.ok, typed: r.typed }))
-  }).then(r => { if (r && r.ok === false) Gry.toast("Nie udało się zapisać wyniku"); });
+    game: "fiszki", mode: set, total: results.length, correct: results.filter(r => r.ok).length,
+    answers: results.map(r => ({ item: r.pl, correct: r.ok, typed: r.typed || null, value: 10 }))
+  }).then(r => {
+    forget(mode, id);
+    if (!r.ok) { Gry.toast("Nie udało się zapisać wyniku"); return; }
+    if (roundId !== id) return;
+    const n = r.repeated, few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20);
+    $("earned").textContent = `+${r.points} pkt`;
+    $("earnedNote").hidden = !n;
+    $("earnedNote").textContent = `${n} ${n === 1 ? "słowo już dziś zaliczone" : few ? "słowa już dziś zaliczone" : "słów już dziś zaliczonych"} (bez punktów)`;
+  });
 }
 
 function finishMonths() {
@@ -212,7 +280,7 @@ function finish() {
   $("endTitle").textContent = pct === 1 ? "Perfekcyjnie! Wszystko dobrze!" : pct >= .8 ? "Świetna robota!" : pct >= .5 ? "Nieźle, ćwicz dalej!" : "Spróbuj jeszcze raz!";
   $("endTitle").className = "verdict " + (pct >= .5 ? "ok" : "bad");
   $("endScore").textContent = `${good} / ${n}`;
-  $("endList").innerHTML = results.map(r => `<li class="${r.ok ? "ok" : "bad"}"><span class="m">${r.ok ? "✓" : "✗"}</span><span>${esc(r.pl)} <small>${esc(r.en)}</small>${r.ok ? "" : `<br><small>wpisano: <s>${esc(r.typed)}</s></small>`}</span></li>`).join("");
+  $("endList").innerHTML = results.map(r => `<li class="${r.ok ? "ok" : "bad"}"><span class="m">${r.ok ? "✓" : "✗"}</span><span>${esc(r.pl)} <small>${esc(r.en)}</small>${r.ok ? "" : `<br><small>${r.typed ? `wpisano: <s>${esc(r.typed)}</s>` : "nie wiem"}</small>`}</span></li>`).join("");
   $("retry").hidden = good === n;
   dots(); score();
   const c = $("end"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
@@ -253,13 +321,16 @@ $("pl").addEventListener("click", e => {
   if (!c || done) return;
   const inp = $("inp"); inp.value += c; onType(); inp.focus({preventScroll: true});
 });
+$("inp").addEventListener("paste", e => e.preventDefault());
+$("inp").addEventListener("drop", e => e.preventDefault());
+$("skip").addEventListener("click", () => { if (!done && !copying) check(true); });
 $("next").addEventListener("click", next);
 $("again").addEventListener("click", () => start());
 Gry.mountBar($("gbar"), { lang: "pl" });
 $("sets").addEventListener("click", e => {
   const k = e.target.closest("button")?.dataset.k; if (!k) return;
   set = k; try { localStorage.setItem("fiszki-set", k); } catch (err) {}
-  start();
+  if (uid) open(); else pressed();
 });
 $("retry").addEventListener("click", () => {
   const wrong = new Set(results.filter(r => !r.ok).map(r => r.pl));
@@ -271,7 +342,13 @@ document.addEventListener("keydown", e => {
   else if (!$("end").hidden && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); start(); }
 });
 
-start();
+pressed();
+Gry.ready.then(() => {
+  const idOf = u => u ? u.id : "guest";
+  uid = idOf(Gry.user);
+  open();
+  Gry.onChange(u => { if (idOf(u) !== uid) { uid = idOf(u); open(); } });
+});
 }
 </script>
 </body>

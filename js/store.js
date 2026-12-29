@@ -68,22 +68,57 @@
   async function signOut() { if (sb) await sb.auth.signOut(); setUser(null); }
 
   // ---------- zapis i odczyt ----------
-  // round = { game:"fiszki"|"mapa", mode:"words", total, correct, points, answers:[{item, correct, typed}] }
+  // Co gracz zrobił dziś (od północy czasu lokalnego) z podanymi elementami: { element: "done" | "missed" }
+  async function todayStatus(game, items) {
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+    let rows;
+    if (user) {
+      const { data, error } = await sb.from("answers").select("item,correct").eq("game", game).gte("created_at", midnight.toISOString()).in("item", [...new Set(items)]);
+      if (error) throw error;
+      rows = data || [];
+    } else {
+      rows = guestLoad().answers.filter(a => a.game === game && new Date(a.created_at) >= midnight);
+    }
+    const day = {};
+    rows.forEach(a => { if (a.correct) day[a.item] = "done"; else if (!day[a.item]) day[a.item] = "missed"; });
+    return day;
+  }
+
+  // Każdy element daje punkty raz dziennie: pełne albo najwyżej 5, jeśli wcześniej tego dnia był błąd.
+  function award(answers, mult, day) {
+    let sum = 0, repeated = 0;
+    const seen = { ...day };
+    answers.forEach(a => {
+      const s = seen[a.item];
+      if (!a.correct) { if (!s) seen[a.item] = "missed"; }
+      else if (s === "done") repeated++;
+      else { sum += s === "missed" ? Math.min(a.value, 5) : a.value; seen[a.item] = "done"; }
+    });
+    return { points: Math.round(sum * mult), repeated };
+  }
+
+  // round = { game:"fiszki"|"mapa", mode:"words", total, correct, mult?, answers:[{item, correct, typed, value}] }
+  // value = punkty za poprawną odpowiedź bez wcześniejszego błędu. Zwraca { ok, points, repeated }.
   async function saveRound(round) {
     const r = {
       game: round.game, mode: String(round.mode || "").slice(0, 60),
-      total: round.total | 0, correct: round.correct | 0, points: Math.max(0, Math.round(round.points || 0))
+      total: round.total | 0, correct: round.correct | 0
     };
     const ans = (round.answers || []).map(a => ({ item: String(a.item).slice(0, 100), correct: !!a.correct, typed: a.typed == null ? null : String(a.typed).slice(0, 100) }));
     await ready;
+    let day = {}, dayError = null;
+    try { day = await todayStatus(r.game, ans.map(a => a.item)); } catch (e) { dayError = e; }
+    const { points, repeated } = award(round.answers || [], round.mult || 1, day);
+    r.points = points;
     if (!user) {
       const d = guestLoad(), now = new Date().toISOString();
       d.rounds.push({ ...r, created_at: now });
       ans.forEach(a => d.answers.push({ ...a, game: r.game, created_at: now }));
       guestSave(d); emit();
-      return { ok: true, local: true };
+      return { ok: true, local: true, points, repeated };
     }
     try {
+      if (dayError) throw dayError;
       const { data, error } = await sb.from("rounds").insert(r).select("id").single();
       if (error) throw error;
       if (ans.length) {
@@ -91,7 +126,7 @@
         if (e2) throw e2;
       }
       emit();
-      return { ok: true };
+      return { ok: true, points, repeated };
     } catch (e) {
       console.error("Zapis wyniku:", e);
       // nie trać wyniku: odłóż lokalnie

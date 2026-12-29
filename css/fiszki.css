@@ -35,6 +35,8 @@ h1{font:700 clamp(24px,4.5vw,34px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing
 .meta{display:flex;justify-content:space-between;width:100%;color:var(--soft);font-weight:700;font-size:14px}
 .en{font:600 clamp(38px,9vw,64px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;margin:6px 0 0;text-wrap:balance;background:var(--card);padding:0 10px;border-radius:10px}
 .hint{color:var(--soft);font-size:15px;margin:-8px 0 0;background:var(--card);padding:0 8px}
+.copy{color:var(--ink);font-size:17px}
+.copy b{display:block;font:700 clamp(26px,7vw,38px)/1.2 Fredoka,Nunito,sans-serif;letter-spacing:.06em;user-select:none;-webkit-user-select:none}
 .boxes{position:relative;display:grid;gap:clamp(3px,1vw,7px);width:100%;justify-content:center;cursor:text;padding:6px 0}
 .b{aspect-ratio:5/6;border:2.5px solid var(--line);background:var(--box);border-radius:10px;display:grid;place-items:center;font:900 clamp(18px,5.2vw,32px)/1 Nunito,sans-serif;text-transform:none;transition:transform .12s}
 .b.gap{border:0;background:none}
@@ -52,6 +54,7 @@ h1{font:700 clamp(24px,4.5vw,34px)/1.05 Fredoka,Nunito,sans-serif;letter-spacing
 .verdict.ok{color:var(--ok)}
 .verdict.bad{color:var(--bad)}
 .answer{font-size:17px}
+.answer s{color:var(--bad);text-decoration-thickness:2px}
 .answer b{font-weight:900;letter-spacing:.04em}
 .btn{height:50px;padding:0 26px;border-radius:14px;border:0;background:var(--sun);color:#12204a;font:800 18px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c99a00}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}

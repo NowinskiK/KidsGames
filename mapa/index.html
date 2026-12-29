@@ -73,6 +73,7 @@
         <p class="verdict" id="endTitle"></p>
         <p class="big" id="endScore"></p>
         <p class="earned" id="earned"></p>
+        <p class="hint" id="earnedNote" hidden></p>
         <ul class="list" id="endList"></ul>
         <div class="row">
           <button class="btn grow" id="again" type="button" data-t="again">Nowa runda</button>
@@ -108,7 +109,7 @@ const T = {
     modes:{fill:"Wypełnienie", line:"Obrys", solo:"Sam kontur"}, solo:"Kształt bez sąsiadów",
     num:(i, n) => `Pytanie ${i} z ${n}`, okExact:"Brawo, dobrze!", ok:"Dobrze!", spell:"Poprawna pisownia:", gave:"Nic nie szkodzi.", wrong:"Niestety, nie.", itIs:"To jest",
     hint:(c, n, multi) => `Zaczyna się na „${c}”, ma ${n} liter${multi ? " i składa się z kilku wyrazów" : ""}.`,
-    end:["Mistrz geografii!", "Świetny wynik!", "Nieźle, ćwicz dalej!", "Spróbuj jeszcze raz!"], hinted:"(z podpowiedzią)", typed:"wpisano:"},
+    end:["Mistrz geografii!", "Świetny wynik!", "Nieźle, ćwicz dalej!", "Spróbuj jeszcze raz!"], hinted:"(z podpowiedzią)", repeated:n => `Państwa już dziś zaliczone (bez punktów): ${n}`, typed:"wpisano:"},
   en: {title:"Guess the Country", h1:"Guess the country on the map", show:"Show as:", count:"Questions:", all:"all", loading:"Loading map…", loadErr:"Could not load the map. Refresh the page.", whole:"all",
     q:"What is the highlighted country called?", ph:"Type the name in English", check:"Check", hintBtn:"Hint", skip:"I don't know", next:"Next →", result:"See results →", again:"New round", retry:"Retry mistakes",
     foot:"Zoom the map with the mouse wheel or two fingers. Small countries are also marked with a circle. Small typos are accepted. Borders: Natural Earth.",
@@ -116,7 +117,7 @@ const T = {
     modes:{fill:"Filled", line:"Outline", solo:"Shape only"}, solo:"Shape without neighbours",
     num:(i, n) => `Question ${i} of ${n}`, okExact:"Well done, correct!", ok:"Correct!", spell:"Correct spelling:", gave:"No problem.", wrong:"Sorry, no.", itIs:"This is",
     hint:(c, n, multi) => `It starts with “${c}” and has ${n} letters${multi ? " in several words" : ""}.`,
-    end:["Geography master!", "Great score!", "Not bad, keep practising!", "Try again!"], hinted:"(with a hint)", typed:"you typed:"}
+    end:["Geography master!", "Great score!", "Not bad, keep practising!", "Try again!"], hinted:"(with a hint)", repeated:n => `Countries already scored today (no points): ${n}`, typed:"you typed:"}
 };
 let lang = "pl";
 const t = k => T[lang][k];
@@ -280,12 +281,18 @@ function finish() {
   $("endScore").textContent = `${good} / ${n}`;
   $("endList").innerHTML = results.map(r => `<li class="${r.ok ? "ok" : "bad"}"><span class="m">${r.ok ? "✓" : "✗"}</span><span>${esc(r.n)}${r.hinted ? ` <small>${t("hinted")}</small>` : ""}${!r.ok && r.typed ? `<br><small>${t("typed")} ${esc(r.typed)}</small>` : ""}</span></li>`).join("");
   $("retry").hidden = good === n;
-  const pts = Math.round(results.reduce((s, r) => s + (r.ok ? (r.hinted ? 5 : 10) : 0), 0) * MULT[mode]);
-  $("earned").textContent = `+${pts} ${t("pts")}`;
+  $("earned").textContent = ""; $("earnedNote").hidden = true;
+  const finished = results;
   Gry.saveRound({
-    game: "mapa", mode: `${cont}:${mode}:${lang}`, total: n, correct: good, points: pts,
-    answers: results.map(r => ({ item: keyOf(r.f), correct: r.ok, typed: r.typed || null }))
-  }).then(r => { if (r && r.ok === false) Gry.toast(Gry.t("saveErr")); });
+    game: "mapa", mode: `${cont}:${mode}:${lang}`, total: n, correct: good, mult: MULT[mode],
+    answers: results.map(r => ({ item: keyOf(r.f), correct: r.ok, typed: r.typed || null, value: r.hinted ? 5 : 10 }))
+  }).then(r => {
+    if (!r.ok) { Gry.toast(Gry.t("saveErr")); return; }
+    if (results !== finished) return;
+    $("earned").textContent = `+${r.points} ${t("pts")}`;
+    $("earnedNote").hidden = !r.repeated;
+    $("earnedNote").textContent = t("repeated")(r.repeated);
+  });
   score(); $("again").focus({preventScroll: true});
 }
 

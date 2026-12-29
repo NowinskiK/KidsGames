@@ -32,11 +32,16 @@ supabase/schema.sql   tabele i reguły dostępu w bazie
 
 | Gra | Za co | Punkty |
 |---|---|---|
-| Fiszki, słówka | poprawne słowo | 10 |
-| Fiszki, miesiące | poprawnie za pierwszym razem | 10 |
-| Fiszki, miesiące | poprawnie po wcześniejszym błędzie | 5 |
-| Mapa | poprawna nazwa / z podpowiedzią | 10 / 5 |
+| Fiszki (wszystkie tryby) | poprawnie, bez błędu tego dnia | 10 |
+| Fiszki (wszystkie tryby) | poprawnie, po błędzie tego samego dnia | 5 |
+| Mapa | poprawna nazwa, bez błędu tego dnia | 10 |
+| Mapa | poprawna nazwa z podpowiedzią albo po błędzie tego dnia | 5 |
+| Obie gry | słowo lub państwo już tego dnia zaliczone | 0 |
 | Mapa | mnożnik trybu: wypełnienie / obrys / sam kontur | ×1 / ×1,5 / ×2 |
+
+Każde słowo i każde państwo daje punkty **raz dziennie** (od północy), niezależnie od trybu i języka. Powtarzać można bez limitu, ale już bez punktów.
+
+W fiszkach po błędzie albo po „Nie wiem” trzeba bezbłędnie przepisać poprawne słowo, zanim przejdzie się dalej. Rozpoczęta runda zapisuje się w przeglądarce, więc odświeżenie strony (F5) albo zmiana trybu jej nie kasuje.
 
 Punkty liczy przeglądarka. Na potrzeby rodziny i znajomych to wystarczy, ale obeznany technicznie gracz mógłby je podrobić.
 
